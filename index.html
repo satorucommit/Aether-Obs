@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER // Spatial Intelligence &amp; Neural Inference Observatory</title>
+  <meta name="description" content="Flagship interactive frontend architecture showcasing WebGL shaders, kinetic typography, spatial glassmorphism, and live LLM inference telemetry." />
+
+  <!-- Fonts: Avant-Garde Editorial + Precision Telemetry -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Lenis Recommended Stylesheet -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.css" />
+
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            serif: ['Instrument Serif', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#050507',
+            carbon: '#0B0C10',
+            alabaster: '#F4F4F6',
+            cyanPulse: '#38BDF8',
+            indigoGlow: '#818CF8',
+            amberSignal: '#F59E0B',
+            emeraldTrace: '#34D399',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-obsidian: #050507;
+      --bg-elevated: rgba(14, 16, 22, 0.56);
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-specular: rgba(255, 255, 255, 0.22);
+      --text-primary: #F4F4F6;
+      --text-muted: #8E929F;
+      --accent-cyan: #38BDF8;
+      --accent-indigo: #818CF8;
+      --accent-emerald: #34D399;
+      --accent-amber: #F59E0B;
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: auto;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-obsidian);
+      overflow-x: clip;
+      selection-background-color: rgba(56, 189, 248, 0.25);
+    }
+
+    ::selection {
+      background: rgba(56, 189, 248, 0.28);
+      color: #ffffff;
+    }
+
+    /* Hide native cursor on fine-pointer devices only */
+    @media (hover: hover) and (pointer: fine) {
+      body.custom-cursor-ready,
+      body.custom-cursor-ready a,
+      body.custom-cursor-ready button,
+      body.custom-cursor-ready input[type="range"] {
+        cursor: none !important;
+      }
+    }
+
+    /* Subtle tactile film grain overlay */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* WebGL Canvas Layer */
+    #webgl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Architectural Background Grid Vignette */
+    .architectural-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: radial-gradient(ellipse 80% 65% at 50% 30%, black 25%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 30%, black 25%, transparent 100%);
+    }
+
+    /* Specular Cursor-Tracking Spatial Glass Card */
+    .glass-card {
+      position: relative;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.045) 0%, rgba(12, 14, 20, 0.65) 100%);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      border: 1px solid var(--border-hairline);
+      border-radius: 1.5rem;
+      overflow: hidden;
+      transition: border-color 0.45s var(--ease-expo), transform 0.45s var(--ease-expo), box-shadow 0.45s var(--ease-expo);
+      --mouse-x: 50%;
+      --mouse-y: 50%;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        520px circle at var(--mouse-x) var(--mouse-y),
+        rgba(56, 189, 248, 0.11),
+        rgba(129, 140, 248, 0.05) 38%,
+        transparent 72%
+      );
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glass-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: radial-gradient(
+        340px circle at var(--mouse-x) var(--mouse-y),
+        rgba(255, 255, 255, 0.36),
+        rgba(56, 189, 248, 0.18) 35%,
+        transparent 70%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .glass-card:hover::before,
+    .glass-card:hover::after {
+      opacity: 1;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.85), 0 0 40px -18px rgba(56, 189, 248, 0.12);
+    }
+
+    .glass-card > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Masked Reveal Line */
+    .reveal-mask {
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: bottom;
+    }
+    .reveal-line {
+      display: inline-block;
+      transform: translateY(115%);
+      will-change: transform;
+    }
+
+    /* Custom Dual Magnetic Cursor */
+    #cursor-dot, #cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      will-change: transform;
+    }
+    #cursor-dot {
+      width: 6px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 9999px;
+      margin-left: -3px;
+      margin-top: -3px;
+      mix-blend-mode: difference;
+    }
+    #cursor-ring {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 9999px;
+      margin-left: -19px;
+      margin-top: -19px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.02);
+      backdrop-filter: blur(2px);
+      transition: width 0.32s var(--ease-expo), height 0.32s var(--ease-expo), margin 0.32s var(--ease-expo), border-color 0.3s ease, background 0.3s ease;
+    }
+    #cursor-ring.expanded {
+      width: 78px;
+      height: 78px;
+      margin-left: -39px;
+      margin-top: -39px;
+      border-color: rgba(56, 189, 248, 0.65);
+      background: rgba(56, 189, 248, 0.08);
+      backdrop-filter: blur(6px);
+    }
+    #cursor-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffffff;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.25s ease, transform 0.25s var(--ease-expo);
+    }
+    #cursor-ring.expanded #cursor-label {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Range Slider Styling */
+    input[type="range"].precision-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+    }
+    input[type="range"].precision-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #F4F4F6;
+      border: 2px solid #38BDF8;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.7);
+      transition: transform 0.2s var(--ease-expo);
+    }
+    input[type="range"].precision-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+    }
+    input[type="range"].precision-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #F4F4F6;
+      border: 2px solid #38BDF8;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.7);
+    }
+
+    /* Preloader Curtain */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: #050507;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2rem;
+    }
+
+    /* Token pill styling */
+    .token-pill {
+      position: relative;
+      transition: all 0.28s var(--ease-expo);
+      user-select: none;
+    }
+    .token-pill.active-query {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.85);
+      color: #ffffff;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+      transform: translateY(-2px);
+    }
+
+    /* Manifesto word scrub */
+    .scrub-word {
+      display: inline-block;
+      color: rgba(244, 244, 246, 0.16);
+      transition: color 0.12s linear;
+      margin-right: 0.26em;
+    }
+    .scrub-word.lit {
+      color: rgba(244, 244, 246, 0.98);
+    }
+    .scrub-word.accent-lit {
+      color: #38BDF8;
+      text-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Kinetic Marquee */
+    @keyframes marqueeScroll {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 34s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* RAG Packet Flow Pulse */
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -48; }
+    }
+    .rag-flow-active {
+      stroke-dasharray: 8 8;
+      animation: dashFlow 0.9s linear infinite;
+    }
+
+    /* Floating Navigation Pill */
+    .nav-pill {
+      background: rgba(11, 12, 16, 0.72);
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Scroll Progress Rail */
+    #scroll-progress-bar {
+      transform-origin: top center;
+      transform: scaleY(0);
+    }
+
+    /* Command Palette Backdrop */
+    #cmd-palette {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease-expo);
+    }
+    #cmd-palette.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #cmd-palette .cmd-dialog {
+      transform: scale(0.95) translateY(-10px);
+      transition: transform 0.3s var(--ease-expo);
+    }
+    #cmd-palette.open .cmd-dialog {
+      transform: scale(1) translateY(0);
+    }
+
+    /* Reduced motion accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-track { animation: none; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-alabaster antialiased selection:bg-cyanPulse/30">
+
+  <!-- Film Grain & Architectural Grid -->
+  <div class="noise-overlay" aria-hidden="true"></div>
+  <div class="architectural-grid" aria-hidden="true"></div>
+
+  <!-- Live Three.js WebGL Manifold Canvas -->
+  <canvas id="webgl-canvas" aria-hidden="true"></canvas>
+
+  <!-- Custom Magnetic Dual Cursor (Desktop Pointer) -->
+  <div id="cursor-dot" aria-hidden="true"></div>
+  <div id="cursor-ring" aria-hidden="true"><span id="cursor-label"></span></div>
+
+  <!-- Right-Edge Precision Scroll Rail -->
+  <div class="fixed right-4 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col items-center gap-3 pointer-events-none" aria-hidden="true">
+    <span id="scroll-pct" class="font-mono text-[10px] text-zinc-500 tracking-widest">00</span>
+    <div class="w-[2px] h-28 bg-white/10 rounded-full overflow-hidden">
+      <div id="scroll-progress-bar" class="w-full h-full bg-gradient-to-b from-cyanPulse via-indigoGlow to-emeraldTrace"></div>
+    </div>
+    <span class="font-mono text-[9px] text-zinc-600 uppercase tracking-widest rotate-90 origin-center mt-2">DEPTH</span>
+  </div>
+
+  <!-- Boot Preloader -->
+  <div id="preloader" role="status" aria-label="Initializing Aether Observatory">
+    <div class="flex items-center justify-between font-mono text-[11px] text-zinc-500 uppercase tracking-[0.22em]">
+      <span class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-cyanPulse animate-pulse"></span>
+        AETHER // KERNEL v9.4
+      </span>
+      <span>SHADERS &bull; WEIGHTS &bull; TELEMETRY</span>
+    </div>
+    <div class="max-w-xl mx-auto w-full space-y-5">
+      <div class="flex items-baseline justify-between">
+        <span class="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-white">Mounting Latent Manifold</span>
+        <span id="loader-percent" class="font-mono text-3xl sm:text-5xl font-light text-cyanPulse tabular-nums">000%</span>
+      </div>
+      <div class="w-full h-[1px] bg-white/10 overflow-hidden">
+        <div id="loader-bar" class="h-full w-0 bg-gradient-to-r from-cyanPulse via-indigoGlow to-white"></div>
+      </div>
+      <div class="flex justify-between font-mono text-[10px] text-zinc-500 tracking-widest uppercase">
+        <span id="loader-status">COMPILING GLSL CURL FIELD...</span>
+        <span>WEBGL2 // 60HZ TARGET</span>
+      </div>
+    </div>
+    <div class="flex justify-between font-mono text-[10px] text-zinc-600 tracking-widest uppercase">
+      <span>SPATIAL UI ARCHITECTURE</span>
+      <span>PRESS ⌘K ANYTIME</span>
+    </div>
+  </div>
+
+  <!-- Floating Glassmorphic Navigation -->
+  <header class="fixed top-5 inset-x-0 z-50 px-4 sm:px-6 pointer-events-none">
+    <nav class="nav-pill max-w-5xl mx-auto rounded-full px-3 sm:px-5 py-2.5 flex items-center justify-between pointer-events-auto" aria-label="Primary Navigation">
+      <a href="#hero" class="flex items-center gap-2.5 group" data-cursor="TOP">
+        <div class="w-8 h-8 rounded-full bg-white/[0.06] border border-white/15 flex items-center justify-center relative overflow-hidden">
+          <div class="w-3 h-3 rounded-full bg-gradient-to-tr from-cyanPulse to-indigoGlow group-hover:scale-125 transition-transform duration-500"></div>
+        </div>
+        <div class="leading-none">
+          <span class="font-display font-bold text-sm tracking-[0.14em] text-white block">AETHER</span>
+          <span class="font-mono text-[9px] text-zinc-400 tracking-[0.2em]">OBSERVATORY</span>
+        </div>
+      </a>
+
+      <div class="hidden md:flex items-center gap-1 font-mono text-[11px] tracking-[0.12em] uppercase">
+        <a href="#attention-lab" class="nav-link px-3.5 py-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-all" data-cursor="LAB">Attention</a>
+        <a href="#architecture" class="nav-link px-3.5 py-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-all" data-cursor="SYSTEMS">Systems</a>
+        <a href="#manifesto" class="nav-link px-3.5 py-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-all" data-cursor="THESIS">Manifesto</a>
+        <a href="#benchmarks" class="nav-link px-3.5 py-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-all" data-cursor="SPECS">Telemetry</a>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="open-cmd-btn" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-mono text-zinc-300 transition-all" data-cursor="CMD">
+          <svg class="w-3.5 h-3.5 text-cyanPulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+          <span class="hidden sm:inline">Command</span>
+          <kbd class="px-1.5 py-0.5 text-[10px] bg-white/10 rounded text-zinc-300">⌘K</kbd>
+        </button>
+        <a href="#attention-lab" class="magnetic-btn px-4 py-1.5 rounded-full bg-alabaster text-obsidian font-semibold text-xs tracking-wide hover:bg-cyanPulse transition-colors duration-300" data-cursor="RUN">
+          Launch Lab
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10">
+
+    <!-- ==================== 1. MONUMENTAL EDITORIAL HERO ==================== -->
+    <section id="hero" class="relative min-h-screen flex flex-col justify-between pt-32 pb-10 px-5 sm:px-8 lg:px-14 max-w-[1440px] mx-auto">
+      <!-- Top Micro Status Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.07] pb-5 hero-fade">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emeraldTrace/10 border border-emeraldTrace/25 font-mono text-[11px] text-emeraldTrace tracking-wider">
+            <span class="w-1.5 h-1.5 rounded-full bg-emeraldTrace animate-ping"></span>
+            INFERENCE ENGINE ONLINE
+          </span>
+          <span class="font-mono text-[11px] text-zinc-500 hidden sm:inline">NODE: FP8-TENSOR-CORE // ZERO-COPY KV</span>
+        </div>
+        <div class="flex items-center gap-5 font-mono text-[11px] text-zinc-400 tabular-nums">
+          <span>FPS: <strong id="live-fps" class="text-white">60</strong></span>
+          <span>THROUGHPUT: <strong id="live-tps" class="text-cyanPulse">148.4</strong> <span class="text-zinc-500">tok/s</span></span>
+          <span class="hidden md:inline">ENTROPY: <strong id="live-entropy" class="text-indigoGlow">0.412</strong></span>
+        </div>
+      </div>
+
+      <!-- Centerpiece Editorial Headline -->
+      <div class="my-auto py-12 lg:py-16">
+        <p class="font-mono text-xs sm:text-sm uppercase tracking-[0.28em] text-cyanPulse/90 mb-6 hero-fade">
+          00 // Frontier Neural Architecture &amp; Spatial Interface
+        </p>
+
+        <h1 class="font-display font-bold text-[clamp(2.9rem,8.4vw,7.8rem)] leading-[0.93] tracking-[-0.04em] text-white max-w-6xl">
+          <span class="reveal-mask"><span class="reveal-line">Architecting</span></span>
+          <span class="reveal-mask"><span class="reveal-line font-serif italic font-normal text-transparent bg-clip-text bg-gradient-to-r from-cyanPulse via-white to-indigoGlow pr-3">Latent</span></span><br />
+          <span class="reveal-mask"><span class="reveal-line">Intelligence</span></span>
+          <span class="reveal-mask"><span class="reveal-line text-zinc-500">at Scale.</span></span>
+        </h1>
+
+        <div class="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end hero-fade">
+          <p class="lg:col-span-6 text-zinc-400 text-base sm:text-lg leading-relaxed max-w-xl font-light">
+            An interactive observatory deconstructing modern Transformer cognition—where
+            <span class="text-white font-medium">Scaled Dot-Product Attention</span>,
+            <span class="text-white font-medium">Speculative Decoding</span>, and
+            <span class="text-white font-medium">Hybrid Grounded Retrieval</span> converge inside a 60fps WebGL spatial interface.
+          </p>
+
+          <div class="lg:col-span-6 flex flex-wrap lg:justify-end items-center gap-4">
+            <a href="#attention-lab" class="magnetic-btn group inline-flex items-center gap-3 px-7 py-4 rounded-full bg-white text-obsidian font-semibold text-sm tracking-wide hover:bg-cyanPulse transition-all duration-300 shadow-[0_0_40px_-10px_rgba(56,189,248,0.65)]" data-cursor="INTERACT">
+              <span>Inspect Live Attention</span>
+              <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+
+            <button id="hero-shader-cycle" type="button" class="magnetic-btn inline-flex items-center gap-3 px-6 py-4 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/15 backdrop-blur-md text-sm font-mono text-zinc-200 transition-all" data-cursor="MORPH">
+              <span class="w-2 h-2 rounded-full bg-indigoGlow"></span>
+              <span>Manifold: <strong id="shader-mode-label" class="text-white">ATTRACTOR</strong></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Telemetry Metrics Strip -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 pt-6 border-t border-white/[0.07] hero-fade">
+        <div class="glass-card !rounded-2xl p-4">
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">Context Horizon</div>
+          <div class="mt-1.5 flex items-baseline gap-1.5">
+            <span class="font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">2.0M</span>
+            <span class="font-mono text-xs text-cyanPulse">tokens</span>
+          </div>
+        </div>
+        <div class="glass-card !rounded-2xl p-4">
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">Time to First Token</div>
+          <div class="mt-1.5 flex items-baseline gap-1.5">
+            <span class="font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">38</span>
+            <span class="font-mono text-xs text-emeraldTrace">ms p95</span>
+          </div>
+        </div>
+        <div class="glass-card !rounded-2xl p-4">
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">Speculative Speedup</div>
+          <div class="mt-1.5 flex items-baseline gap-1.5">
+            <span class="font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">3.4&times;</span>
+            <span class="font-mono text-xs text-indigoGlow">lossless</span>
+          </div>
+        </div>
+        <div class="glass-card !rounded-2xl p-4">
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">Citation Grounding</div>
+          <div class="mt-1.5 flex items-baseline gap-1.5">
+            <span class="font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">99.4</span>
+            <span class="font-mono text-xs text-amberSignal">% verified</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. LIVE TRANSFORMER SELF-ATTENTION LAB ==================== -->
+    <section id="attention-lab" class="relative py-24 lg:py-32 px-5 sm:px-8 lg:px-14 max-w-[1440px] mx-auto">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 reveal-section">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-[0.26em] text-cyanPulse">01 // Interactive Computation Lab</span>
+          <h2 class="mt-3 font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white">
+            Scaled Dot-Product <span class="font-serif italic font-normal text-zinc-300">Attention</span>
+          </h2>
+        </div>
+        <div class="font-mono text-xs sm:text-sm text-zinc-400 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 backdrop-blur-md">
+          <span class="text-cyanPulse">Attn(Q, K, V)</span> = softmax( <span class="text-white">QK<sup>T</sup></span> / (&tau;&radic;d<sub>k</sub>) ) &middot; V
+        </div>
+      </div>
+
+      <div class="glass-card p-5 sm:p-8 lg:p-10 reveal-section">
+        <!-- Lab Control Bar -->
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-6 pb-7 border-b border-white/[0.08]">
+          <!-- Scenario Presets -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500 mr-2">Prompt Sequence:</span>
+            <button type="button" class="attn-preset px-3.5 py-1.5 rounded-full font-mono text-xs border transition-all bg-cyanPulse/15 border-cyanPulse/60 text-white" data-preset="rag" data-cursor="LOAD">RAG Grounding</button>
+            <button type="button" class="attn-preset px-3.5 py-1.5 rounded-full font-mono text-xs border border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white transition-all" data-preset="cot" data-cursor="LOAD">Reasoning Trace</button>
+            <button type="button" class="attn-preset px-3.5 py-1.5 rounded-full font-mono text-xs border border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white transition-all" data-preset="code" data-cursor="LOAD">AST Synthesis</button>
+          </div>
+
+          <!-- Sliders: Attention Head & Softmax Temperature -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 xl:w-[440px]">
+            <div>
+              <div class="flex justify-between font-mono text-[11px] mb-2">
+                <span class="text-zinc-400 uppercase tracking-wider">Attention Head</span>
+                <span id="head-val" class="text-cyanPulse font-semibold">Head 03 &bull; Semantic</span>
+              </div>
+              <input id="head-slider" type="range" min="1" max="8" step="1" value="3" class="precision-slider" aria-label="Attention Head Selector" />
+            </div>
+            <div>
+              <div class="flex justify-between font-mono text-[11px] mb-2">
+                <span class="text-zinc-400 uppercase tracking-wider">Temperature (&tau;)</span>
+                <span id="temp-val" class="text-indigoGlow font-semibold tabular-nums">0.65</span>
+              </div>
+              <input id="temp-slider" type="range" min="0.2" max="2.0" step="0.05" value="0.65" class="precision-slider" aria-label="Softmax Temperature" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Visualization Canvas -->
+        <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Left: Token Strip + Bézier Attention Arcs -->
+          <div class="lg:col-span-8">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] text-zinc-400">Hover or click any <strong class="text-white">Query Token (q<sub>i</sub>)</strong> to inspect causal attention weights</span>
+              <span id="attn-entropy-badge" class="font-mono text-[11px] text-emeraldTrace bg-emeraldTrace/10 border border-emeraldTrace/25 px-2.5 py-0.5 rounded-full tabular-nums">H(p) = 1.42 bits</span>
+            </div>
+
+            <div id="attention-stage" class="relative rounded-2xl bg-[#07080C]/90 border border-white/[0.07] p-4 sm:p-6 overflow-hidden">
+              <!-- SVG Arc Layer -->
+              <svg id="attention-svg" class="w-full h-44 sm:h-52 overflow-visible block" aria-hidden="true"></svg>
+
+              <!-- Interactive Tokens Row -->
+              <div id="token-row" class="relative z-10 flex flex-wrap justify-between gap-2 pt-2"></div>
+            </div>
+          </div>
+
+          <!-- Right: Live Softmax Distribution Telemetry -->
+          <div class="lg:col-span-4 rounded-2xl bg-[#07080C]/90 border border-white/[0.07] p-5">
+            <div class="flex items-center justify-between pb-3 border-b border-white/[0.07]">
+              <div>
+                <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">Active Query Vector</div>
+                <div id="selected-token-name" class="font-display text-xl font-bold text-white mt-0.5">"reranker"</div>
+              </div>
+              <span id="selected-token-idx" class="font-mono text-xs px-2.5 py-1 rounded-lg bg-cyanPulse/15 text-cyanPulse border border-cyanPulse/30">pos[4]</span>
+            </div>
+
+            <div class="mt-4 space-y-2.5" id="weight-bars"></div>
+
+            <div class="mt-5 pt-4 border-t border-white/[0.07] flex items-center justify-between font-mono text-[11px] text-zinc-400">
+              <span>Causal Masking: <strong class="text-emeraldTrace">ACTIVE</strong></span>
+              <span>&Sigma;&alpha;<sub>ij</sub> = <strong class="text-white">1.000</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. SPATIAL BENTO ARCHITECTURE GRID ==================== -->
+    <section id="architecture" class="relative py-20 lg:py-28 px-5 sm:px-8 lg:px-14 max-w-[1440px] mx-auto">
+      <div class="mb-12 reveal-section">
+        <span class="font-mono text-xs uppercase tracking-[0.26em] text-indigoGlow">02 // Modular Inference Systems</span>
+        <h2 class="mt-3 font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white">
+          Engineered for <span class="font-serif italic font-normal text-cyanPulse">Zero-Latency</span> Precision
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- BENTO CARD 1: Hybrid RAG & Reranking Pipeline Simulator (Col Span 7) -->
+        <div class="glass-card lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between reveal-section">
+          <div>
+            <div class="flex items-center justify-between gap-4">
+              <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-cyanPulse">Pipeline 01 // Hybrid Retrieval</span>
+              <button id="run-rag-btn" type="button" class="px-3.5 py-1.5 rounded-full bg-cyanPulse/15 hover:bg-cyanPulse/25 border border-cyanPulse/40 font-mono text-[11px] text-cyanPulse transition-all flex items-center gap-2" data-cursor="TRACE">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyanPulse"></span>
+                Simulate Query Trace
+              </button>
+            </div>
+            <h3 class="mt-3 font-display text-2xl sm:text-3xl font-bold text-white">Dense + BM25 Reciprocal Fusion</h3>
+            <p class="mt-2 text-sm text-zinc-400 max-w-xl">Parallel semantic vector indexing and lexical BM25 retrieval merged through Reciprocal Rank Fusion and refined by a cross-encoder reranker.</p>
+          </div>
+
+          <!-- Interactive SVG Node Topology -->
+          <div class="my-6 rounded-2xl bg-[#07080C]/80 border border-white/[0.06] p-4 sm:p-5 overflow-x-auto">
+            <svg viewBox="0 0 640 190" class="w-full min-w-[520px] h-auto" role="img" aria-label="Hybrid RAG pipeline diagram">
+              <defs>
+                <linearGradient id="pipeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#38BDF8" />
+                  <stop offset="50%" stop-color="#818CF8" />
+                  <stop offset="100%" stop-color="#34D399" />
+                </linearGradient>
+              </defs>
+
+              <!-- Base Connections -->
+              <g stroke="rgba(255,255,255,0.12)" stroke-width="1.5" fill="none">
+                <path d="M110 95 C150 95, 150 45, 195 45" />
+                <path d="M110 95 C150 95, 150 145, 195 145" />
+                <path d="M315 45 C355 45, 355 95, 390 95" />
+                <path d="M315 145 C355 145, 355 95, 390 95" />
+                <path d="M495 95 L535 95" />
+              </g>
+
+              <!-- Active Animated Signal Overlay -->
+              <g id="rag-paths" stroke="url(#pipeGrad)" stroke-width="2.2" fill="none" opacity="0.35">
+                <path d="M110 95 C150 95, 150 45, 195 45" />
+                <path d="M110 95 C150 95, 150 145, 195 145" />
+                <path d="M315 45 C355 45, 355 95, 390 95" />
+                <path d="M315 145 C355 145, 355 95, 390 95" />
+                <path d="M495 95 L535 95" />
+              </g>
+
+              <!-- Nodes -->
+              <g font-family="JetBrains Mono, monospace" font-size="10">
+                <!-- Query -->
+                <rect id="rag-node-0" x="12" y="68" width="98" height="54" rx="12" fill="#0E1118" stroke="rgba(255,255,255,0.16)" />
+                <text x="61" y="92" fill="#F4F4F6" text-anchor="middle" font-weight="600">QUERY</text>
+                <text x="61" y="108" fill="#8E929F" text-anchor="middle" font-size="8.5">Embed 1536d</text>
+
+                <!-- Dense Vector -->
+                <rect id="rag-node-1" x="195" y="18" width="120" height="54" rx="12" fill="#0E1118" stroke="rgba(56,189,248,0.35)" />
+                <text x="255" y="42" fill="#38BDF8" text-anchor="middle" font-weight="600">DENSE FAISS</text>
+                <text x="255" y="58" fill="#8E929F" text-anchor="middle" font-size="8.5">HNSW Top-40</text>
+
+                <!-- Sparse BM25 -->
+                <rect id="rag-node-2" x="195" y="118" width="120" height="54" rx="12" fill="#0E1118" stroke="rgba(129,140,248,0.35)" />
+                <text x="255" y="142" fill="#818CF8" text-anchor="middle" font-weight="600">SPARSE BM25</text>
+                <text x="255" y="158" fill="#8E929F" text-anchor="middle" font-size="8.5">Lexical Top-40</text>
+
+                <!-- RRF + Cross Encoder -->
+                <rect id="rag-node-3" x="390" y="68" width="105" height="54" rx="12" fill="#0E1118" stroke="rgba(255,255,255,0.16)" />
+                <text x="442" y="92" fill="#F4F4F6" text-anchor="middle" font-weight="600">RERANKER</text>
+                <text x="442" y="108" fill="#8E929F" text-anchor="middle" font-size="8.5">RRF &rarr; Top-5</text>
+
+                <!-- Grounded JSON -->
+                <rect id="rag-node-4" x="535" y="68" width="95" height="54" rx="12" fill="#0E1118" stroke="rgba(52,211,153,0.4)" />
+                <text x="582" y="92" fill="#34D399" text-anchor="middle" font-weight="600">GROUNDED</text>
+                <text x="582" y="108" fill="#8E929F" text-anchor="middle" font-size="8.5">Strict JSON</text>
+              </g>
+            </svg>
+          </div>
+
+          <div id="rag-telemetry-log" class="font-mono text-[11px] text-zinc-400 bg-black/40 border border-white/[0.06] rounded-xl px-4 py-2.5 flex items-center justify-between">
+            <span id="rag-log-msg">IDLE // Ready to execute hybrid retrieval trace.</span>
+            <span id="rag-log-ms" class="text-cyanPulse tabular-nums">-- ms</span>
+          </div>
+        </div>
+
+        <!-- BENTO CARD 2: Live Speculative Decoding Race (Col Span 5) -->
+        <div class="glass-card lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between reveal-section">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-emeraldTrace">Pipeline 02 // Acceleration</span>
+              <button id="race-start-btn" type="button" class="px-3.5 py-1.5 rounded-full bg-emeraldTrace/15 hover:bg-emeraldTrace/25 border border-emeraldTrace/40 font-mono text-[11px] text-emeraldTrace transition-all" data-cursor="BENCH">
+                Run Decode Race
+              </button>
+            </div>
+            <h3 class="mt-3 font-display text-2xl sm:text-3xl font-bold text-white">Speculative Decoding</h3>
+            <p class="mt-2 text-sm text-zinc-400">Draft model proposes &gamma;=4 lookahead tokens verified in a single parallel target forward pass—mathematically identical output distribution.</p>
+          </div>
+
+          <div class="my-6 space-y-4">
+            <!-- Standard Autoregressive Track -->
+            <div class="rounded-xl bg-[#07080C]/90 border border-white/[0.06] p-3.5">
+              <div class="flex justify-between font-mono text-[10px] uppercase tracking-wider mb-2">
+                <span class="text-zinc-400">Autoregressive (1 tok / pass)</span>
+                <span id="std-speed" class="text-zinc-300 tabular-nums">44 tok/s</span>
+              </div>
+              <div id="std-stream" class="font-mono text-xs text-zinc-400 min-h-[42px] leading-relaxed">Click "Run Decode Race" to compare parallel verification latency...</div>
+            </div>
+
+            <!-- Speculative Verified Track -->
+            <div class="rounded-xl bg-[#07080C]/90 border border-emeraldTrace/25 p-3.5">
+              <div class="flex justify-between font-mono text-[10px] uppercase tracking-wider mb-2">
+                <span class="text-emeraldTrace">Speculative Draft + Verify (&gamma;=4)</span>
+                <span id="spec-speed" class="text-emeraldTrace tabular-nums">152 tok/s</span>
+              </div>
+              <div id="spec-stream" class="font-mono text-xs text-white min-h-[42px] leading-relaxed">Awaiting parallel draft tokens...</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between font-mono text-[10px] text-zinc-500">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-emeraldTrace/70"></span> Accepted Draft</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-amberSignal/80"></span> Target Resampled</span>
+            <span id="accept-rate" class="text-white">Acceptance: 88%</span>
+          </div>
+        </div>
+
+        <!-- BENTO CARD 3: Zero-Hallucination Grounding Inspector (Col Span 6) -->
+        <div class="glass-card lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between reveal-section">
+          <div>
+            <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-amberSignal">Pipeline 03 // Verifiable Synthesis</span>
+            <h3 class="mt-3 font-display text-2xl sm:text-3xl font-bold text-white">Citation &amp; Provenance Inspector</h3>
+            <p class="mt-2 text-sm text-zinc-400">Click any underlined claim below to audit the exact retrieved corpus chunk, cosine similarity, and entailment confidence.</p>
+          </div>
+
+          <div class="my-6 rounded-2xl bg-[#07080C]/90 border border-white/[0.07] p-5 text-sm leading-relaxed text-zinc-300">
+            During distributed incident triage,
+            <button type="button" class="claim-btn text-white underline decoration-cyanPulse decoration-2 underline-offset-4 hover:bg-cyanPulse/15 rounded px-1 transition-colors" data-claim="0" data-cursor="AUDIT">Drain3 log templating reduces raw event cardinality by 94.2%</button>
+            prior to vector ingestion. When paired with
+            <button type="button" class="claim-btn text-white underline decoration-indigoGlow decoration-2 underline-offset-4 hover:bg-indigoGlow/15 rounded px-1 transition-colors" data-claim="1" data-cursor="AUDIT">FlashAttention-3 tile-level asynchronous memory scheduling</button>,
+            root-cause synthesis achieves
+            <button type="button" class="claim-btn text-white underline decoration-emeraldTrace decoration-2 underline-offset-4 hover:bg-emeraldTrace/15 rounded px-1 transition-colors" data-claim="2" data-cursor="AUDIT">sub-40ms p95 time-to-first-token across 128k contexts</button>.
+          </div>
+
+          <!-- Source Inspector Panel -->
+          <div id="claim-inspector" class="rounded-xl bg-white/[0.03] border border-white/10 p-4 font-mono text-xs space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="claim-doc-id" class="text-cyanPulse font-semibold">SRC // doc_drain3_bench_v4.md : L118-L124</span>
+              <div class="flex items-center gap-2">
+                <span id="claim-sim" class="px-2 py-0.5 rounded bg-cyanPulse/15 text-cyanPulse">cos: 0.948</span>
+                <span id="claim-entail" class="px-2 py-0.5 rounded bg-emeraldTrace/15 text-emeraldTrace">ENTAILED 99.1%</span>
+              </div>
+            </div>
+            <p id="claim-excerpt" class="text-zinc-400 leading-relaxed">"Structured prefix-tree log parsing via Drain3 compressed 1.48M production syslog lines into 85,840 canonical templates (94.2% cardinality reduction) with zero loss of error-code fidelity."</p>
+          </div>
+        </div>
+
+        <!-- BENTO CARD 4: Live WebGL Shader Control Deck (Col Span 6) -->
+        <div class="glass-card lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between reveal-section">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-indigoGlow">Pipeline 04 // Real-Time GLSL Uniforms</span>
+              <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-indigoGlow/15 text-indigoGlow border border-indigoGlow/30">LIVE GPU LINK</span>
+            </div>
+            <h3 class="mt-3 font-display text-2xl sm:text-3xl font-bold text-white">Spatial Manifold Controller</h3>
+            <p class="mt-2 text-sm text-zinc-400">Manipulate the background Three.js custom vertex &amp; fragment shaders in real time—every slider writes directly to GPU shader uniforms.</p>
+          </div>
+
+          <div class="my-6 space-y-5">
+            <div>
+              <div class="flex justify-between font-mono text-xs mb-2">
+                <span class="text-zinc-400">uCurlFrequency (Turbulence)</span>
+                <span id="val-curl" class="text-cyanPulse tabular-nums">1.35</span>
+              </div>
+              <input id="ctrl-curl" type="range" min="0.3" max="3.2" step="0.05" value="1.35" class="precision-slider" aria-label="Shader Curl Frequency" />
+            </div>
+
+            <div>
+              <div class="flex justify-between font-mono text-xs mb-2">
+                <span class="text-zinc-400">uDisplacement (Manifold Amplitude)</span>
+                <span id="val-amp" class="text-indigoGlow tabular-nums">0.62</span>
+              </div>
+              <input id="ctrl-amp" type="range" min="0.1" max="1.6" step="0.02" value="0.62" class="precision-slider" aria-label="Shader Displacement Amplitude" />
+            </div>
+
+            <div>
+              <div class="flex justify-between font-mono text-xs mb-2">
+                <span class="text-zinc-400">uChromaticShift (Spectral Dispersion)</span>
+                <span id="val-chroma" class="text-emeraldTrace tabular-nums">0.55</span>
+              </div>
+              <input id="ctrl-chroma" type="range" min="0.0" max="1.5" step="0.05" value="0.55" class="precision-slider" aria-label="Shader Chromatic Shift" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="shader-preset-btn px-3.5 py-1.5 rounded-full font-mono text-[11px] bg-white/10 border border-white/20 text-white hover:border-cyanPulse transition-all" data-mode="0" data-cursor="SET">Attractor Field</button>
+            <button type="button" class="shader-preset-btn px-3.5 py-1.5 rounded-full font-mono text-[11px] bg-white/[0.03] border border-white/10 text-zinc-400 hover:text-white transition-all" data-mode="1" data-cursor="SET">Hyperbolic Torus</button>
+            <button type="button" class="shader-preset-btn px-3.5 py-1.5 rounded-full font-mono text-[11px] bg-white/[0.03] border border-white/10 text-zinc-400 hover:text-white transition-all" data-mode="2" data-cursor="SET">Sparse Lattice</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 4. SCROLL-SCRUBBED EDITORIAL MANIFESTO ==================== -->
+    <section id="manifesto" class="relative py-28 lg:py-40 px-5 sm:px-8 lg:px-14 max-w-6xl mx-auto">
+      <div class="font-mono text-xs uppercase tracking-[0.26em] text-zinc-500 mb-8">03 // Design Philosophy</div>
+      <p id="manifesto-text" class="font-display text-3xl sm:text-5xl lg:text-[3.65rem] font-semibold leading-[1.16] tracking-[-0.03em]">
+        Interfaces for frontier intelligence should never feel like passive text boxes. They must behave like precision instruments — surfacing probability, grounding every claim in verifiable geometry, and collapsing complex tensor mechanics into effortless human intuition.
+      </p>
+    </section>
+
+    <!-- Kinetic Telemetry Marquee -->
+    <div class="border-y border-white/[0.07] py-5 overflow-hidden bg-white/[0.015] backdrop-blur-sm">
+      <div class="marquee-track font-mono text-xs sm:text-sm uppercase tracking-[0.26em] text-zinc-400 flex items-center gap-12 whitespace-nowrap">
+        <span><strong class="text-white">FLASHATTENTION-3</strong> // ASYNC WARPGROUP</span>
+        <span class="text-cyanPulse">&diams;</span>
+        <span><strong class="text-white">PAGED KV-CACHE</strong> // ZERO FRAGMENTATION</span>
+        <span class="text-indigoGlow">&diams;</span>
+        <span><strong class="text-white">SPECULATIVE DRAFTING</strong> // 3.4&times; ACCELERATION</span>
+        <span class="text-emeraldTrace">&diams;</span>
+        <span><strong class="text-white">HYBRID BM25 + FAISS</strong> // CROSS-ENCODER RERANK</span>
+        <span class="text-amberSignal">&diams;</span>
+        <span><strong class="text-white">WEBGL2 GLSL SHADERS</strong> // 60FPS SPATIAL UI</span>
+        <span class="text-cyanPulse">&diams;</span>
+        <!-- Duplicate for seamless loop -->
+        <span><strong class="text-white">FLASHATTENTION-3</strong> // ASYNC WARPGROUP</span>
+        <span class="text-cyanPulse">&diams;</span>
+        <span><strong class="text-white">PAGED KV-CACHE</strong> // ZERO FRAGMENTATION</span>
+        <span class="text-indigoGlow">&diams;</span>
+        <span><strong class="text-white">SPECULATIVE DRAFTING</strong> // 3.4&times; ACCELERATION</span>
+        <span class="text-emeraldTrace">&diams;</span>
+        <span><strong class="text-white">HYBRID BM25 + FAISS</strong> // CROSS-ENCODER RERANK</span>
+        <span class="text-amberSignal">&diams;</span>
+        <span><strong class="text-white">WEBGL2 GLSL SHADERS</strong> // 60FPS SPATIAL UI</span>
+        <span class="text-cyanPulse">&diams;</span>
+      </div>
+    </div>
+
+    <!-- ==================== 5. PRECISION BENCHMARK MATRIX ==================== -->
+    <section id="benchmarks" class="relative py-24 lg:py-32 px-5 sm:px-8 lg:px-14 max-w-[1440px] mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal-section">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-[0.26em] text-emeraldTrace">04 // Architectural Specifications</span>
+          <h2 class="mt-3 font-display text-4xl sm:text-5xl font-bold tracking-tight text-white">Runtime Telemetry Matrix</h2>
+        </div>
+
+        <div class="flex items-center gap-2 font-mono text-xs">
+          <button type="button" class="filter-btn px-3.5 py-1.5 rounded-full bg-white text-obsidian font-semibold transition-all" data-filter="all" data-cursor="FILTER">All Tiers</button>
+          <button type="button" class="filter-btn px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white transition-all" data-filter="edge" data-cursor="FILTER">Edge / Local</button>
+          <button type="button" class="filter-btn px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white transition-all" data-filter="cluster" data-cursor="FILTER">Cluster Scale</button>
+        </div>
+      </div>
+
+      <div class="glass-card overflow-hidden reveal-section">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-white/[0.08] font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-500">
+                <th class="py-5 px-6">Architecture Profile</th>
+                <th class="py-5 px-6">Quantization</th>
+                <th class="py-5 px-6">Context Window</th>
+                <th class="py-5 px-6">TTFT (p95)</th>
+                <th class="py-5 px-6">Throughput</th>
+                <th class="py-5 px-6 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="benchmark-tbody" class="divide-y divide-white/[0.06] text-sm">
+              <tr class="bench-row hover:bg-white/[0.03] transition-colors" data-tier="cluster">
+                <td class="py-5 px-6">
+                  <div class="font-display font-semibold text-white">AETHER-9X Frontier</div>
+                  <div class="font-mono text-[11px] text-zinc-500">MoE 16&times;24B &bull; Speculative Verify</div>
+                </td>
+                <td class="py-5 px-6 font-mono text-xs text-zinc-300">FP8 Dynamic</td>
+                <td class="py-5 px-6 font-mono text-xs text-cyanPulse">2,048,000 tok</td>
+                <td class="py-5 px-6 font-mono text-xs text-white tabular-nums">38 ms</td>
+                <td class="py-5 px-6 font-mono text-xs text-emeraldTrace tabular-nums">148.4 tok/s</td>
+                <td class="py-5 px-6 text-right"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emeraldTrace/10 text-emeraldTrace font-mono text-[10px]">OPTIMAL</span></td>
+              </tr>
+              <tr class="bench-row hover:bg-white/[0.03] transition-colors" data-tier="cluster">
+                <td class="py-5 px-6">
+                  <div class="font-display font-semibold text-white">AETHER-R1 Reasoner</div>
+                  <div class="font-mono text-[11px] text-zinc-500">Dense Verifier &bull; Tree-of-Thought</div>
+                </td>
+                <td class="py-5 px-6 font-mono text-xs text-zinc-300">BF16 / KV-INT8</td>
+                <td class="py-5 px-6 font-mono text-xs text-cyanPulse">512,000 tok</td>
+                <td class="py-5 px-6 font-mono text-xs text-white tabular-nums">52 ms</td>
+                <td class="py-5 px-6 font-mono text-xs text-emeraldTrace tabular-nums">112.0 tok/s</td>
+                <td class="py-5 px-6 text-right"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyanPulse/10 text-cyanPulse font-mono text-[10px]">ACTIVE</span></td>
+              </tr>
+              <tr class="bench-row hover:bg-white/[0.03] transition-colors" data-tier="edge">
+                <td class="py-5 px-6">
+                  <div class="font-display font-semibold text-white">AETHER-Nano 9B</div>
+                  <div class="font-mono text-[11px] text-zinc-500">Local 16GB RAM &bull; GQA 8:1</div>
+                </td>
+                <td class="py-5 px-6 font-mono text-xs text-zinc-300">GGUF Q4_K_M</td>
+                <td class="py-5 px-6 font-mono text-xs text-indigoGlow">128,000 tok</td>
+                <td class="py-5 px-6 font-mono text-xs text-white tabular-nums">24 ms</td>
+                <td class="py-5 px-6 font-mono text-xs text-emeraldTrace tabular-nums">76.8 tok/s</td>
+                <td class="py-5 px-6 text-right"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emeraldTrace/10 text-emeraldTrace font-mono text-[10px]">LOCAL READY</span></td>
+              </tr>
+              <tr class="bench-row hover:bg-white/[0.03] transition-colors" data-tier="edge">
+                <td class="py-5 px-6">
+                  <div class="font-display font-semibold text-white">AETHER-Embed Cross-v4</div>
+                  <div class="font-mono text-[11px] text-zinc-500">Matryoshka 1536d &rarr; 256d</div>
+                </td>
+                <td class="py-5 px-6 font-mono text-xs text-zinc-300">INT8 Symmetric</td>
+                <td class="py-5 px-6 font-mono text-xs text-indigoGlow">32,768 tok</td>
+                <td class="py-5 px-6 font-mono text-xs text-white tabular-nums">6.4 ms</td>
+                <td class="py-5 px-6 font-mono text-xs text-emeraldTrace tabular-nums">4,200 docs/s</td>
+                <td class="py-5 px-6 text-right"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amberSignal/10 text-amberSignal font-mono text-[10px]">RERANK</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 6. MONUMENTAL ARCHITECTURAL FOOTER ==================== -->
+  <footer class="relative z-10 border-t border-white/[0.08] pt-20 pb-12 px-5 sm:px-8 lg:px-14 max-w-[1440px] mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-16">
+      <div class="md:col-span-6 space-y-4">
+        <div class="inline-flex items-center gap-2 font-mono text-xs text-cyanPulse tracking-[0.2em] uppercase">
+          <span class="w-2 h-2 rounded-full bg-cyanPulse"></span>
+          Single-File Spatial Architecture
+        </div>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white max-w-md leading-tight">
+          Built with pure WebGL shaders, GSAP choreography, and zero build steps.
+        </h2>
+      </div>
+      <div class="md:col-span-3 space-y-2.5 font-mono text-xs">
+        <div class="text-zinc-500 uppercase tracking-[0.2em] mb-3">Observatory</div>
+        <a href="#attention-lab" class="block text-zinc-300 hover:text-cyanPulse transition-colors">01 / Attention Matrix</a>
+        <a href="#architecture" class="block text-zinc-300 hover:text-cyanPulse transition-colors">02 / Hybrid RAG Engine</a>
+        <a href="#manifesto" class="block text-zinc-300 hover:text-cyanPulse transition-colors">03 / Design Manifesto</a>
+        <a href="#benchmarks" class="block text-zinc-300 hover:text-cyanPulse transition-colors">04 / Telemetry Specs</a>
+      </div>
+      <div class="md:col-span-3 flex flex-col justify-between items-start md:items-end gap-4">
+        <button id="back-to-top" type="button" class="magnetic-btn px-5 py-3 rounded-full bg-white/[0.05] hover:bg-white/[0.12] border border-white/15 font-mono text-xs text-white flex items-center gap-2.5 transition-all" data-cursor="ASCEND">
+          <span>Return to Zenith</span>
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+        </button>
+        <div class="font-mono text-[11px] text-zinc-500 md:text-right">
+          Press <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-300">⌘K</kbd> or <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-300">Ctrl+K</kbd> for Command Palette
+        </div>
+      </div>
+    </div>
+
+    <!-- Oversized Kinetic Wordmark -->
+    <div class="select-none overflow-hidden py-4">
+      <div class="font-display font-extrabold text-[clamp(3.6rem,16vw,14rem)] leading-[0.82] tracking-[-0.05em] text-transparent bg-clip-text bg-gradient-to-b from-white/25 via-white/10 to-transparent text-center">
+        AETHER.OS
+      </div>
+    </div>
+
+    <div class="mt-8 pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] text-zinc-500">
+      <span>AETHER OBSERVATORY // SPATIAL FRONTEND SPECIMEN</span>
+      <span>THREE.JS &bull; GSAP SCROLLTRIGGER &bull; LENIS &bull; TAILWIND</span>
+    </div>
+  </footer>
+
+  <!-- ==================== COMMAND PALETTE MODAL (⌘K) ==================== -->
+  <div id="cmd-palette" class="fixed inset-0 z-[9000] flex items-start justify-center pt-[14vh] px-4 bg-black/70 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="cmd-dialog w-full max-w-xl rounded-2xl bg-[#0D0F15]/95 border border-white/15 shadow-[0_30px_90px_rgba(0,0,0,0.9)] overflow-hidden">
+      <div class="flex items-center gap-3 px-5 py-4 border-b border-white/[0.08]">
+        <svg class="w-4 h-4 text-cyanPulse shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        <input id="cmd-input" type="text" placeholder="Type a command or jump to module..." class="w-full bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none font-sans" autocomplete="off" />
+        <kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-[10px] text-zinc-400">ESC</kbd>
+      </div>
+      <div id="cmd-list" class="p-2 max-h-80 overflow-y-auto space-y-1 font-mono text-xs"></div>
+      <div class="px-5 py-2.5 border-t border-white/[0.06] flex justify-between font-mono text-[10px] text-zinc-500">
+        <span>&uarr;&darr; Navigate &bull; Enter Execute</span>
+        <span>AETHER COMMAND KERNEL</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Motion & Scroll CDNs (GSAP 3.15.1 + ScrollTrigger + Lenis) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>
+
+  <!-- Application Module (Three.js 0.187.0 WebGL Shaders + Interactive Labs + UI Choreography) -->
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js';
+
+    /* =========================================================================
+       1. CUSTOM WEBGL2 / GLSL NEURAL MANIFOLD ENGINE (THREE.JS 0.187.0)
+       ========================================================================= */
+    const shaderState = {
+      mode: 0,
+      modeNames: ['ATTRACTOR', 'TORUS', 'LATTICE'],
+      curlFreq: 1.35,
+      amplitude: 0.62,
+      chroma: 0.55,
+      scrollProgress: 0,
+      mouseX: 0,
+      mouseY: 0,
+      targetMouseX: 0,
+      targetMouseY: 0,
+    };
+
+    let threeUniforms = null;
+
+    function initWebGL() {
+      const canvas = document.getElementById('webgl-canvas');
+      if (!canvas) return;
+
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      } catch {
+        return; // Graceful fallback if WebGL is unavailable
+      }
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 0, 5.2);
+
+      // High-density particle neural manifold
+      const COUNT = window.innerWidth < 768 ? 9000 : 18000;
+      const positions = new Float32Array(COUNT * 3);
+      const torusPos = new Float32Array(COUNT * 3);
+      const latticePos = new Float32Array(COUNT * 3);
+      const seeds = new Float32Array(COUNT);
+
+      const gridSide = Math.cbrt(COUNT);
+      for (let i = 0; i < COUNT; i++) {
+        // Mode 0: Fibonacci Sphere / Strange Attractor Shell
+        const phi = Math.acos(1 - 2 * (i + 0.5) / COUNT);
+        const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+        const r = 1.65 + (Math.random() - 0.5) * 0.42;
+        positions[i * 3]     = r * Math.sin(phi) * Math.cos(theta);
+        positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+        positions[i * 3 + 2] = r * Math.cos(phi);
+
+        // Mode 1: Hyperbolic Torus Knot Manifold
+        const u = (i / COUNT) * Math.PI * 2 * 14.0;
+        const v = (i * 0.61803398875) * Math.PI * 2;
+        const R = 1.55;
+        const tube = 0.58 + 0.12 * Math.sin(u * 0.5);
+        torusPos[i * 3]     = (R + tube * Math.cos(v)) * Math.cos(u * 0.15);
+        torusPos[i * 3 + 1] = (R + tube * Math.cos(v)) * Math.sin(u * 0.15);
+        torusPos[i * 3 + 2] = tube * Math.sin(v) * 1.4;
+
+        // Mode 2: Sparse Tensor Lattice
+        const ix = i % Math.floor(gridSide);
+        const iy = Math.floor(i / Math.floor(gridSide)) % Math.floor(gridSide);
+        const iz = Math.floor(i / (Math.floor(gridSide) * Math.floor(gridSide)));
+        const span = 3.2;
+        latticePos[i * 3]     = ((ix / gridSide) - 0.5) * span;
+        latticePos[i * 3 + 1] = ((iy / gridSide) - 0.5) * span;
+        latticePos[i * 3 + 2] = ((iz / gridSide) - 0.5) * span;
+
+        seeds[i] = Math.random();
+      }
+
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute('aTorus', new THREE.BufferAttribute(torusPos, 3));
+      geometry.setAttribute('aLattice', new THREE.BufferAttribute(latticePos, 3));
+      geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
+
+      threeUniforms = {
+        uTime: { value: 0 },
+        uMode: { value: 0 },
+        uCurlFreq: { value: shaderState.curlFreq },
+        uAmplitude: { value: shaderState.amplitude },
+        uChroma: { value: shaderState.chroma },
+        uMouse: { value: new THREE.Vector2(0, 0) },
+        uScroll: { value: 0 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
+      };
+
+      const vertexShader = `
+        attribute vec3 aTorus;
+        attribute vec3 aLattice;
+        attribute float aSeed;
+
+        uniform float uTime;
+        uniform float uMode;
+        uniform float uCurlFreq;
+        uniform float uAmplitude;
+        uniform vec2 uMouse;
+        uniform float uScroll;
+        uniform float uPixelRatio;
+
+        varying float vEnergy;
+        varying float vSeed;
+
+        // Compact 3D Simplex-like trigonometric curl field
+        vec3 curlField(vec3 p, float t) {
+          float s1 = sin(p.y * uCurlFreq + t * 0.7) * cos(p.z * uCurlFreq - t * 0.5);
+          float s2 = sin(p.z * uCurlFreq + t * 0.6) * cos(p.x * uCurlFreq + t * 0.4);
+          float s3 = sin(p.x * uCurlFreq - t * 0.5) * cos(p.y * uCurlFreq + t * 0.8);
+          return vec3(s1, s2, s3);
+        }
+
+        void main() {
+          // Smooth morph between 3 geometric manifolds
+          float m01 = clamp(uMode, 0.0, 1.0);
+          float m12 = clamp(uMode - 1.0, 0.0, 1.0);
+          vec3 basePos = mix(position, aTorus, m01);
+          basePos = mix(basePos, aLattice, m12);
+
+          vec3 field = curlField(basePos, uTime);
+          vec3 displaced = basePos + field * uAmplitude * (0.45 + 0.55 * aSeed);
+
+          // Mouse gravitational ripple
+          vec3 mouseWorld = vec3(uMouse.x * 2.4, uMouse.y * 1.8, 0.4);
+          float dMouse = length(displaced - mouseWorld);
+          float repel = smoothstep(1.9, 0.0, dMouse);
+          displaced += normalize(displaced - mouseWorld + 0.001) * repel * 0.42;
+
+          // Subtle rotation linked to time & scroll
+          float rotY = uTime * 0.11 + uScroll * 2.6;
+          float rotX = sin(uTime * 0.08) * 0.28 + uScroll * 0.75;
+          mat2 ry = mat2(cos(rotY), -sin(rotY), sin(rotY), cos(rotY));
+          mat2 rx = mat2(cos(rotX), -sin(rotX), sin(rotX), cos(rotX));
+          displaced.xz = ry * displaced.xz;
+          displaced.yz = rx * displaced.yz;
+
+          // Shift slightly right on hero, center on deeper scroll
+          displaced.x += mix(0.75, 0.0, clamp(uScroll * 2.2, 0.0, 1.0));
+
+          vec4 mvPosition = modelViewMatrix * vec4(displaced, 1.0);
+          gl_Position = projectionMatrix * mvPosition;
+
+          vEnergy = clamp(length(field) * 0.6 + repel * 0.85, 0.0, 1.2);
+          vSeed = aSeed;
+
+          float baseSize = (2.1 + aSeed * 2.6 + repel * 2.4) * uPixelRatio;
+          gl_PointSize = clamp(baseSize * (4.2 / -mvPosition.z), 1.0, 14.0);
+        }
+      `;
+
+      const fragmentShader = `
+        uniform float uChroma;
+        varying float vEnergy;
+        varying float vSeed;
+
+        void main() {
+          vec2 uv = gl_PointCoord - 0.5;
+          float d = length(uv);
+          if (d > 0.5) discard;
+
+          float glow = pow(1.0 - d * 2.0, 2.1);
+          vec3 cyan = vec3(0.22, 0.74, 0.97);
+          vec3 indigo = vec3(0.51, 0.55, 0.97);
+          vec3 emerald = vec3(0.20, 0.83, 0.60);
+
+          vec3 col = mix(indigo, cyan, smoothstep(0.15, 0.85, vEnergy));
+          col = mix(col, emerald, smoothstep(0.72, 1.15, vSeed * uChroma + vEnergy * 0.35));
+          col += vec3(0.22) * smoothstep(0.8, 1.2, vEnergy);
+
+          gl_FragColor = vec4(col, glow * 0.62);
+        }
+      `;
+
+      const material = new THREE.ShaderMaterial({
+        uniforms: threeUniforms,
+        vertexShader,
+        fragmentShader,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+
+      const points = new THREE.Points(geometry, material);
+      scene.add(points);
+
+      // Subtle wireframe geodesic core
+      const coreGeo = new THREE.IcosahedronGeometry(1.18, 2);
+      const coreMat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.045,
+      });
+      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+      scene.add(coreMesh);
+
+      let smoothMode = 0;
+      let frameCount = 0;
+      let lastFpsTime = performance.now();
+      const fpsEl = document.getElementById('live-fps');
+      const tpsEl = document.getElementById('live-tps');
+      const entEl = document.getElementById('live-entropy');
+
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const elapsed = clock.getElapsedTime();
+
+        shaderState.mouseX += (shaderState.targetMouseX - shaderState.mouseX) * 0.06;
+        shaderState.mouseY += (shaderState.targetMouseY - shaderState.mouseY) * 0.06;
+        smoothMode += (shaderState.mode - smoothMode) * 0.055;
+
+        threeUniforms.uTime.value = elapsed;
+        threeUniforms.uMode.value = smoothMode;
+        threeUniforms.uCurlFreq.value = shaderState.curlFreq;
+        threeUniforms.uAmplitude.value = shaderState.amplitude;
+        threeUniforms.uChroma.value = shaderState.chroma;
+        threeUniforms.uMouse.value.set(shaderState.mouseX, shaderState.mouseY);
+        threeUniforms.uScroll.value = shaderState.scrollProgress;
+
+        coreMesh.rotation.y = elapsed * 0.09 + shaderState.scrollProgress * 2.0;
+        coreMesh.rotation.x = elapsed * 0.05;
+        coreMesh.position.x = THREE.MathUtils.lerp(0.75, 0.0, Math.min(shaderState.scrollProgress * 2.2, 1));
+
+        renderer.render(scene, camera);
+
+        // Live FPS & telemetry heartbeat
+        frameCount++;
+        const now = performance.now();
+        if (now - lastFpsTime >= 650) {
+          const fps = Math.min(120, Math.round((frameCount * 1000) / (now - lastFpsTime)));
+          if (fpsEl) fpsEl.textContent = String(fps);
+          if (tpsEl) tpsEl.textContent = (146.5 + Math.sin(elapsed * 1.4) * 4.2).toFixed(1);
+          if (entEl) entEl.textContent = (0.41 + Math.cos(elapsed * 0.9) * 0.03).toFixed(3);
+          frameCount = 0;
+          lastFpsTime = now;
+        }
+      }
+      animate();
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        threeUniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2);
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        shaderState.targetMouseX = (e.clientX / window.innerWidth) * 2 - 1;
+        shaderState.targetMouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+      });
+    }
+
+    /* =========================================================================
+       2. LENIS SMOOTH SCROLL + GSAP 3.15.1 SCROLLTRIGGER SYNCHRONIZATION
+       ========================================================================= */
+    gsap.registerPlugin(ScrollTrigger);
+
+    const lenis = new Lenis({
+      lerp: 0.085,
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+    });
+
+    lenis.on('scroll', (e) => {
+      ScrollTrigger.update();
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      shaderState.scrollProgress = pct;
+
+      const bar = document.getElementById('scroll-progress-bar');
+      const txt = document.getElementById('scroll-pct');
+      if (bar) bar.style.transform = `scaleY(${pct})`;
+      if (txt) txt.textContent = String(Math.round(pct * 100)).padStart(2, '0');
+    });
+
+    gsap.ticker.add((time) => {
+      lenis.raf(time * 1000);
+    });
+    gsap.ticker.lagSmoothing(0);
+
+    // Smooth anchor links via Lenis
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener('click', (e) => {
+        const href = anchor.getAttribute('href');
+        if (href && href.length > 1) {
+          const target = document.querySelector(href);
+          if (target) {
+            e.preventDefault();
+            lenis.scrollTo(target, { offset: -70, duration: 1.3 });
+          }
+        }
+      });
+    });
+
+    document.getElementById('back-to-top')?.addEventListener('click', () => {
+      lenis.scrollTo(0, { duration: 1.5 });
+    });
+
+    /* =========================================================================
+       3. CINEMATIC PRELOADER & HERO CHOREOGRAPHY
+       ========================================================================= */
+    function runBootSequence() {
+      const loaderObj = { val: 0 };
+      const pctEl = document.getElementById('loader-percent');
+      const barEl = document.getElementById('loader-bar');
+      const statusEl = document.getElementById('loader-status');
+      const preloader = document.getElementById('preloader');
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          if (preloader) preloader.style.display = 'none';
+          revealHero();
+        }
+      });
+
+      tl.to(loaderObj, {
+        val: 100,
+        duration: 0.95,
+        ease: 'power3.inOut',
+        onUpdate: () => {
+          const v = Math.round(loaderObj.val);
+          if (pctEl) pctEl.textContent = String(v).padStart(3, '0') + '%';
+          if (barEl) barEl.style.width = v + '%';
+          if (statusEl) {
+            if (v > 70) statusEl.textContent = 'SYNCHRONIZING SPATIAL TELEMETRY...';
+            else if (v > 35) statusEl.textContent = 'ALLOCATING TENSOR ATTENTION HEADS...';
+          }
+        }
+      })
+      .to(preloader, {
+        yPercent: -100,
+        duration: 0.72,
+        ease: 'expo.inOut',
+        delay: 0.08
+      });
+    }
+
+    function revealHero() {
+      gsap.to('.reveal-line', {
+        y: '0%',
+        duration: 1.05,
+        stagger: 0.09,
+        ease: 'expo.out'
+      });
+      gsap.fromTo('.hero-fade',
+        { opacity: 0, y: 22 },
+        { opacity: 1, y: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out', delay: 0.22 }
+      );
+    }
+
+    // Section scroll reveals
+    document.querySelectorAll('.reveal-section').forEach((el) => {
+      gsap.fromTo(el,
+        { opacity: 0, y: 36 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.95,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 84%',
+            once: true,
+          }
+        }
+      );
+    });
+
+    // Editorial Manifesto Scroll-Scrubbed Word Illumination
+    function initManifestoScrub() {
+      const container = document.getElementById('manifesto-text');
+      if (!container) return;
+      const raw = container.textContent.trim().split(/\s+/);
+      const accentWords = new Set(['precision', 'instruments', 'probability,', 'verifiable', 'geometry,', 'intuition.']);
+      container.innerHTML = raw.map((w) => {
+        const isAccent = accentWords.has(w.toLowerCase());
+        return `<span class="scrub-word" data-accent="${isAccent ? '1' : '0'}">${w}</span>`;
+      }).join(' ');
+
+      const words = Array.from(container.querySelectorAll('.scrub-word'));
+
+      ScrollTrigger.create({
+        trigger: '#manifesto',
+        start: 'top 76%',
+        end: 'bottom 42%',
+        scrub: 0.35,
+        onUpdate: (self) => {
+          const litCount = Math.floor(self.progress * (words.length + 1));
+          words.forEach((word, idx) => {
+            const accent = word.dataset.accent === '1';
+            if (idx < litCount) {
+              word.classList.add(accent ? 'accent-lit' : 'lit');
+            } else {
+              word.classList.remove('lit', 'accent-lit');
+            }
+          });
+        }
+      });
+    }
+
+    /* =========================================================================
+       4. CUSTOM MAGNETIC CURSOR & SPECULAR CARD LIGHT TRACKING
+       ========================================================================= */
+    function initTactileInteractions() {
+      // Specular glass spotlight tracking
+      document.querySelectorAll('.glass-card').forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        });
+      });
+
+      // Only activate custom cursor on fine-pointer hover devices
+      if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+      const dot = document.getElementById('cursor-dot');
+      const ring = document.getElementById('cursor-ring');
+      const label = document.getElementById('cursor-label');
+      document.body.classList.add('custom-cursor-ready');
+
+      let mx = window.innerWidth / 2;
+      let my = window.innerHeight / 2;
+      let rx = mx;
+      let ry = my;
+
+      window.addEventListener('pointermove', (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+        dot.style.opacity = '1';
+        ring.style.opacity = '1';
+        dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+      });
+
+      function tickCursor() {
+        rx += (mx - rx) * 0.16;
+        ry += (my - ry) * 0.16;
+        ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+        requestAnimationFrame(tickCursor);
+      }
+      tickCursor();
+
+      // Contextual hover states
+      const bindHoverables = () => {
+        document.querySelectorAll('[data-cursor]').forEach((el) => {
+          if (el.dataset.cursorBound) return;
+          el.dataset.cursorBound = '1';
+          el.addEventListener('pointerenter', () => {
+            ring.classList.add('expanded');
+            label.textContent = el.dataset.cursor || '';
+          });
+          el.addEventListener('pointerleave', () => {
+            ring.classList.remove('expanded');
+            label.textContent = '';
+          });
+        });
+      };
+      bindHoverables();
+      window.__rebindCursor = bindHoverables;
+
+      // Magnetic pull on primary buttons
+      document.querySelectorAll('.magnetic-btn').forEach((btn) => {
+        btn.addEventListener('pointermove', (e) => {
+          const rect = btn.getBoundingClientRect();
+          const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.24;
+          const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.24;
+          gsap.to(btn, { x: dx, y: dy, duration: 0.35, ease: 'power3.out' });
+        });
+        btn.addEventListener('pointerleave', () => {
+          gsap.to(btn, { x: 0, y: 0, duration: 0.65, ease: 'elastic.out(1, 0.45)' });
+        });
+      });
+    }
+
+    /* =========================================================================
+       5. INTERACTIVE LAB 1: LIVE SCALED DOT-PRODUCT ATTENTION VISUALIZER
+       ========================================================================= */
+    const attentionPresets = {
+      rag: {
+        tokens: ['[BOS]', 'Hybrid', 'vector', 'retrieval', 'reranker', 'grounds', 'strict', 'JSON', 'claims'],
+        // Synthetic semantic embeddings (4D) per token
+        vecs: [
+          [0.3, 0.2, 0.1, 0.4],
+          [0.9, 0.4, 0.2, 0.1],
+          [0.85, 0.7, 0.15, 0.2],
+          [0.8, 0.85, 0.3, 0.25],
+          [0.65, 0.9, 0.55, 0.4],
+          [0.35, 0.6, 0.9, 0.65],
+          [0.2, 0.35, 0.85, 0.9],
+          [0.15, 0.3, 0.78, 0.95],
+          [0.3, 0.55, 0.92, 0.82],
+        ]
+      },
+      cot: {
+        tokens: ['Let', 'us', 'verify', 'the', 'eigenvalue', 'spectrum', 'before', 'halting', 'proof'],
+        vecs: [
+          [0.2, 0.2, 0.3, 0.1],
+          [0.25, 0.3, 0.2, 0.15],
+          [0.8, 0.4, 0.75, 0.5],
+          [0.15, 0.2, 0.15, 0.2],
+          [0.95, 0.85, 0.3, 0.4],
+          [0.88, 0.92, 0.35, 0.45],
+          [0.4, 0.3, 0.6, 0.5],
+          [0.5, 0.35, 0.88, 0.75],
+          [0.85, 0.6, 0.9, 0.92],
+        ]
+      },
+      code: {
+        tokens: ['async', 'fn', 'route_kv', '(', 'cache', ':', 'PagedPool', ')', 'Result'],
+        vecs: [
+          [0.8, 0.2, 0.5, 0.3],
+          [0.85, 0.35, 0.45, 0.3],
+          [0.9, 0.75, 0.6, 0.4],
+          [0.2, 0.8, 0.1, 0.2],
+          [0.45, 0.95, 0.7, 0.35],
+          [0.15, 0.7, 0.2, 0.25],
+          [0.4, 0.92, 0.85, 0.45],
+          [0.2, 0.78, 0.15, 0.25],
+          [0.75, 0.4, 0.82, 0.95],
+        ]
+      }
+    };
+
+    const headProfiles = [
+      'Positional Local', 'Syntactic Induction', 'Semantic Binding', 'Previous-Token',
+      'Long-Range Anchor', 'Entity Coreference', 'Structural Delimiter', 'Causal Summary'
+    ];
+
+    let attnState = {
+      presetKey: 'rag',
+      activeIdx: 6,
+      head: 3,
+      temp: 0.65,
+    };
+
+    function computeAttentionWeights(preset, queryIdx, head, temp) {
+      const vecs = preset.vecs;
+      const q = vecs[queryIdx];
+      const logits = [];
+
+      // Deterministic head-dependent projection weights
+      const hAngle = head * 0.78;
+      const hw = [
+        Math.abs(Math.cos(hAngle)) + 0.35,
+        Math.abs(Math.sin(hAngle)) + 0.35,
+        Math.abs(Math.cos(hAngle * 1.7)) + 0.35,
+        Math.abs(Math.sin(hAngle * 1.3)) + 0.35,
+      ];
+
+      for (let j = 0; j < vecs.length; j++) {
+        if (j > queryIdx) {
+          logits.push(-Infinity); // Strict causal autoregressive mask
+          continue;
+        }
+        const k = vecs[j];
+        let dot = 0;
+        for (let d = 0; d < 4; d++) dot += q[d] * k[d] * hw[d];
+
+        // Add head-specific positional bias (e.g., Head 1 & 4 favor nearby tokens, Head 5 favors BOS/anchor)
+        const dist = queryIdx - j;
+        if (head === 1 || head === 4) dot += Math.exp(-dist * 0.85) * 0.9;
+        if (head === 5 && j === 0) dot += 0.75;
+        if (head === 8 && dist === 0) dot += 0.55;
+
+        logits.push((dot / Math.sqrt(4)) / temp);
+      }
+
+      // Numerically stable softmax
+      const maxLogit = Math.max(...logits.filter((x) => x > -Infinity));
+      const exps = logits.map((l) => (l === -Infinity ? 0 : Math.exp(l - maxLogit)));
+      const sumExp = exps.reduce((a, b) => a + b, 0) || 1;
+      return exps.map((e) => e / sumExp);
+    }
+
+    function renderAttentionLab() {
+      const preset = attentionPresets[attnState.presetKey];
+      const tokenRow = document.getElementById('token-row');
+      const svg = document.getElementById('attention-svg');
+      const bars = document.getElementById('weight-bars');
+      const nameEl = document.getElementById('selected-token-name');
+      const idxEl = document.getElementById('selected-token-idx');
+      const entBadge = document.getElementById('attn-entropy-badge');
+
+      if (!tokenRow || !svg || !bars) return;
+
+      if (attnState.activeIdx >= preset.tokens.length) attnState.activeIdx = preset.tokens.length - 1;
+
+      // Render token buttons
+      tokenRow.innerHTML = preset.tokens.map((tok, i) => {
+        const isActive = i === attnState.activeIdx;
+        const isMasked = i > attnState.activeIdx;
+        return `
+          <button type="button"
+            class="token-pill flex-1 min-w-[74px] px-2.5 py-2.5 rounded-xl border font-mono text-xs text-center ${
+              isActive
+                ? 'active-query'
+                : isMasked
+                  ? 'bg-white/[0.01] border-white/[0.04] text-zinc-600 opacity-55'
+                  : 'bg-white/[0.04] border-white/10 text-zinc-300 hover:border-cyanPulse/50 hover:text-white'
+            }"
+            data-idx="${i}"
+            data-cursor="QUERY">
+            <span class="block text-[9px] text-zinc-500 mb-0.5">t${i}</span>
+            <span class="font-medium">${tok}</span>
+          </button>
+        `;
+      }).join('');
+
+      tokenRow.querySelectorAll('.token-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          attnState.activeIdx = Number(btn.dataset.idx);
+          renderAttentionLab();
+        });
+        btn.addEventListener('pointerenter', () => {
+          if (attnState.activeIdx !== Number(btn.dataset.idx)) {
+            attnState.activeIdx = Number(btn.dataset.idx);
+            renderAttentionLab();
+          }
+        });
+      });
+
+      const weights = computeAttentionWeights(preset, attnState.activeIdx, attnState.head, attnState.temp);
+
+      // Compute Shannon entropy H(p) in bits
+      let entropy = 0;
+      weights.forEach((w) => {
+        if (w > 1e-6) entropy -= w * Math.log2(w);
+      });
+      if (entBadge) entBadge.textContent = `H(p) = ${entropy.toFixed(2)} bits`;
+      if (nameEl) nameEl.textContent = `"${preset.tokens[attnState.activeIdx]}"`;
+      if (idxEl) idxEl.textContent = `pos[${attnState.activeIdx}]`;
+
+      // Render Softmax Weight Bars (sorted descending for causal keys)
+      const ranked = weights
+        .map((w, i) => ({ tok: preset.tokens[i], i, w }))
+        .filter((x) => x.i <= attnState.activeIdx)
+        .sort((a, b) => b.w - a.w)
+        .slice(0, 6);
+
+      bars.innerHTML = ranked.map((item) => {
+        const pct = (item.w * 100).toFixed(1);
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between font-mono text-[11px]">
+              <span class="text-zinc-300"><span class="text-zinc-600 mr-1.5">k${item.i}</span>${item.tok}</span>
+              <span class="text-cyanPulse tabular-nums">${pct}%</span>
+            </div>
+            <div class="h-1.5 w-full bg-white/[0.06] rounded-full overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-indigoGlow to-cyanPulse transition-all duration-300" style="width:${Math.max(2, item.w * 100)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Draw glowing SVG cubic Bézier attention arcs
+      requestAnimationFrame(() => {
+        const stageRect = svg.getBoundingClientRect();
+        const buttons = Array.from(tokenRow.querySelectorAll('.token-pill'));
+        if (!buttons.length || stageRect.width === 0) return;
+
+        const qRect = buttons[attnState.activeIdx].getBoundingClientRect();
+        const qX = qRect.left + qRect.width / 2 - stageRect.left;
+        const baseY = stageRect.height - 4;
+
+        let pathsMarkup = `
+          <defs>
+            <linearGradient id="attnArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#818CF8" />
+              <stop offset="100%" stop-color="#38BDF8" />
+            </linearGradient>
+          </defs>
+        `;
+
+        weights.forEach((w, j) => {
+          if (j > attnState.activeIdx || w < 0.015) return;
+          const kRect = buttons[j].getBoundingClientRect();
+          const kX = kRect.left + kRect.width / 2 - stageRect.left;
+          const span = Math.abs(qX - kX);
+          const arcHeight = j === attnState.activeIdx
+            ? 46
+            : Math.min(stageRect.height - 18, 42 + span * 0.34);
+
+          const strokeWidth = (1.1 + w * 6.5).toFixed(2);
+          const opacity = Math.min(0.96, 0.16 + w * 1.15).toFixed(2);
+
+          if (j === attnState.activeIdx) {
+            // Self-attention loop
+            pathsMarkup += `
+              <path d="M ${qX - 10} ${baseY} C ${qX - 24} ${baseY - arcHeight}, ${qX + 24} ${baseY - arcHeight}, ${qX + 10} ${baseY}"
+                fill="none" stroke="#34D399" stroke-width="${strokeWidth}" stroke-opacity="${opacity}" stroke-linecap="round" />
+            `;
+          } else {
+            const midX = (qX + kX) / 2;
+            pathsMarkup += `
+              <path d="M ${qX} ${baseY} Q ${midX} ${baseY - arcHeight}, ${kX} ${baseY}"
+                fill="none" stroke="url(#attnArcGrad)" stroke-width="${strokeWidth}" stroke-opacity="${opacity}" stroke-linecap="round" />
+              <circle cx="${kX}" cy="${baseY}" r="${(2 + w * 4).toFixed(1)}" fill="#38BDF8" fill-opacity="${opacity}" />
+            `;
+          }
+        });
+
+        // Query anchor pulse
+        pathsMarkup += `<circle cx="${qX}" cy="${baseY}" r="5" fill="#FFFFFF" />`;
+        svg.innerHTML = pathsMarkup;
+      });
+
+      if (window.__rebindCursor) window.__rebindCursor();
+    }
+
+    function initAttentionControls() {
+      const headSlider = document.getElementById('head-slider');
+      const tempSlider = document.getElementById('temp-slider');
+      const headVal = document.getElementById('head-val');
+      const tempVal = document.getElementById('temp-val');
+
+      headSlider?.addEventListener('input', (e) => {
+        attnState.head = Number(e.target.value);
+        if (headVal) headVal.textContent = `Head 0${attnState.head} • ${headProfiles[attnState.head - 1]}`;
+        renderAttentionLab();
+      });
+
+      tempSlider?.addEventListener('input', (e) => {
+        attnState.temp = Number(e.target.value);
+        if (tempVal) tempVal.textContent = attnState.temp.toFixed(2);
+        renderAttentionLab();
+      });
+
+      document.querySelectorAll('.attn-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          attnState.presetKey = btn.dataset.preset;
+          attnState.activeIdx = attentionPresets[attnState.presetKey].tokens.length - 2;
+          document.querySelectorAll('.attn-preset').forEach((b) => {
+            const active = b === btn;
+            b.className = `attn-preset px-3.5 py-1.5 rounded-full font-mono text-xs border transition-all ${
+              active
+                ? 'bg-cyanPulse/15 border-cyanPulse/60 text-white'
+                : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white'
+            }`;
+          });
+          renderAttentionLab();
+        });
+      });
+
+      window.addEventListener('resize', renderAttentionLab);
+      renderAttentionLab();
+    }
+
+    /* =========================================================================
+       6. INTERACTIVE LAB 2: HYBRID RAG PIPELINE TRACE SIMULATOR
+       ========================================================================= */
+    function initRagSimulator() {
+      const btn = document.getElementById('run-rag-btn');
+      const paths = document.getElementById('rag-paths');
+      const logMsg = document.getElementById('rag-log-msg');
+      const logMs = document.getElementById('rag-log-ms');
+      let running = false;
+
+      const stages = [
+        { nodes: [0], msg: 'STAGE 1/4 // Tokenizing & projecting query into 1536d embedding space...', ms: '4.2 ms' },
+        { nodes: [1, 2], msg: 'STAGE 2/4 // Parallel HNSW Dense Vector + BM25 Inverted Index scan...', ms: '13.8 ms' },
+        { nodes: [3], msg: 'STAGE 3/4 // Reciprocal Rank Fusion (k=60) + Cross-Encoder Reranking...', ms: '27.4 ms' },
+        { nodes: [4], msg: 'COMPLETE // 5 verified chunks bound to strict JSON schema (cos >= 0.91).', ms: '34.1 ms' },
+      ];
+
+      function highlightNodes(activeList) {
+        for (let i = 0; i < 5; i++) {
+          const rect = document.getElementById(`rag-node-${i}`);
+          if (!rect) continue;
+          if (activeList.includes(i)) {
+            rect.setAttribute('fill', 'rgba(56, 189, 248, 0.16)');
+            rect.setAttribute('stroke', '#38BDF8');
+            rect.setAttribute('stroke-width', '2');
+          } else {
+            rect.setAttribute('fill', '#0E1118');
+            rect.setAttribute('stroke', 'rgba(255,255,255,0.16)');
+            rect.setAttribute('stroke-width', '1');
+          }
+        }
+      }
+
+      btn?.addEventListener('click', () => {
+        if (running) return;
+        running = true;
+        paths?.setAttribute('opacity', '1');
+        paths?.classList.add('rag-flow-active');
+
+        stages.forEach((stage, i) => {
+          setTimeout(() => {
+            highlightNodes(stage.nodes);
+            if (logMsg) logMsg.textContent = stage.msg;
+            if (logMs) logMs.textContent = stage.ms;
+            if (i === stages.length - 1) {
+              setTimeout(() => {
+                paths?.classList.remove('rag-flow-active');
+                paths?.setAttribute('opacity', '0.45');
+                running = false;
+              }, 900);
+            }
+          }, i * 620);
+        });
+      });
+    }
+
+    /* =========================================================================
+       7. INTERACTIVE LAB 3: SPECULATIVE DECODING TOKEN RACE
+       ========================================================================= */
+    function initSpeculativeRace() {
+      const btn = document.getElementById('race-start-btn');
+      const stdEl = document.getElementById('std-stream');
+      const specEl = document.getElementById('spec-stream');
+      const stdSpeedEl = document.getElementById('std-speed');
+      const specSpeedEl = document.getElementById('spec-speed');
+      const acceptEl = document.getElementById('accept-rate');
+
+      const tokens = [
+        'Verified', 'root', 'cause:', 'connection', 'pool', 'exhaustion', 'triggered', 'cascading',
+        'timeout', 'retries', 'across', 'shard-04;', 'applying', 'circuit-breaker', 'patch', 'now.'
+      ];
+      let timers = [];
+
+      btn?.addEventListener('click', () => {
+        timers.forEach(clearTimeout);
+        timers = [];
+        if (!stdEl || !specEl) return;
+
+        stdEl.innerHTML = '';
+        specEl.innerHTML = '';
+
+        // Standard autoregressive: 1 token every 155ms
+        tokens.forEach((tok, i) => {
+          timers.push(setTimeout(() => {
+            stdEl.innerHTML += `<span class="inline-block mr-1.5 text-zinc-300">${tok}</span>`;
+            if (stdSpeedEl) stdSpeedEl.textContent = `${(41 + Math.random() * 5).toFixed(0)} tok/s`;
+          }, i * 155));
+        });
+
+        // Speculative decoding: chunks of 3–4 tokens verified in parallel every 165ms
+        let idx = 0;
+        let step = 0;
+        let accepted = 0;
+        let total = 0;
+
+        while (idx < tokens.length) {
+          const chunk = tokens.slice(idx, idx + 4);
+          const currentStep = step;
+          timers.push(setTimeout(() => {
+            chunk.forEach((tok, cIdx) => {
+              total++;
+              const isResampled = cIdx === 3 && currentStep === 1; // Illustrate realistic 1-token rejection/resample
+              if (!isResampled) accepted++;
+              const cls = isResampled
+                ? 'bg-amberSignal/20 text-amberSignal border border-amberSignal/40 px-1 rounded'
+                : 'bg-emeraldTrace/15 text-emeraldTrace px-1 rounded';
+              specEl.innerHTML += `<span class="inline-block mr-1.5 mb-1 ${cls}">${tok}</span>`;
+            });
+            if (specSpeedEl) specSpeedEl.textContent = `${(144 + Math.random() * 12).toFixed(0)} tok/s`;
+            if (acceptEl) acceptEl.textContent = `Acceptance: ${Math.round((accepted / total) * 100)}%`;
+          }, currentStep * 170 + 80));
+
+          idx += 4;
+          step++;
+        }
+      });
+    }
+
+    /* =========================================================================
+       8. INTERACTIVE LAB 4: CITATION GROUNDING INSPECTOR & SHADER DECK
+       ========================================================================= */
+    const claimsData = [
+      {
+        doc: 'SRC // doc_drain3_bench_v4.md : L118-L124',
+        sim: 'cos: 0.948',
+        entail: 'ENTAILED 99.1%',
+        excerpt: '"Structured prefix-tree log parsing via Drain3 compressed 1.48M production syslog lines into 85,840 canonical templates (94.2% cardinality reduction) with zero loss of error-code fidelity."'
+      },
+      {
+        doc: 'SRC // kernel_flashattn3_spec.pdf : p.7 §3.2',
+        sim: 'cos: 0.962',
+        entail: 'ENTAILED 99.6%',
+        excerpt: '"Overlapping asynchronous WGMMA tensor-core execution with TMA tile-level warp specialization hides HBM memory latency and unlocks 740 TFLOPS FP8 throughput."'
+      },
+      {
+        doc: 'SRC // telemetry_p95_audit_q4.json : #run-882',
+        sim: 'cos: 0.931',
+        entail: 'ENTAILED 98.7%',
+        excerpt: '"Across 10,000 concurrent 128k-token prompts with prefix caching enabled, p95 time-to-first-token measured 38.4ms with zero KV-block eviction stalls."'
+      }
+    ];
+
+    function initGroundingAndShaderDeck() {
+      const docEl = document.getElementById('claim-doc-id');
+      const simEl = document.getElementById('claim-sim');
+      const entEl = document.getElementById('claim-entail');
+      const excEl = document.getElementById('claim-excerpt');
+
+      document.querySelectorAll('.claim-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const d = claimsData[Number(btn.dataset.claim)];
+          if (!d) return;
+          docEl.textContent = d.doc;
+          simEl.textContent = d.sim;
+          entEl.textContent = d.entail;
+          excEl.textContent = d.excerpt;
+          gsap.fromTo('#claim-inspector', { opacity: 0.5, y: 4 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' });
+        });
+      });
+
+      // Live WebGL Shader Uniform Controls
+      const curlCtrl = document.getElementById('ctrl-curl');
+      const ampCtrl = document.getElementById('ctrl-amp');
+      const chromaCtrl = document.getElementById('ctrl-chroma');
+
+      curlCtrl?.addEventListener('input', (e) => {
+        shaderState.curlFreq = Number(e.target.value);
+        document.getElementById('val-curl').textContent = shaderState.curlFreq.toFixed(2);
+      });
+      ampCtrl?.addEventListener('input', (e) => {
+        shaderState.amplitude = Number(e.target.value);
+        document.getElementById('val-amp').textContent = shaderState.amplitude.toFixed(2);
+      });
+      chromaCtrl?.addEventListener('input', (e) => {
+        shaderState.chroma = Number(e.target.value);
+        document.getElementById('val-chroma').textContent = shaderState.chroma.toFixed(2);
+      });
+
+      function setShaderMode(m) {
+        shaderState.mode = m;
+        const lbl = document.getElementById('shader-mode-label');
+        if (lbl) lbl.textContent = shaderState.modeNames[m];
+        document.querySelectorAll('.shader-preset-btn').forEach((b) => {
+          const isMatch = Number(b.dataset.mode) === m;
+          b.className = `shader-preset-btn px-3.5 py-1.5 rounded-full font-mono text-[11px] border transition-all ${
+            isMatch
+              ? 'bg-white/10 border-cyanPulse text-white'
+              : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white'
+          }`;
+        });
+      }
+
+      document.querySelectorAll('.shader-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setShaderMode(Number(btn.dataset.mode)));
+      });
+
+      document.getElementById('hero-shader-cycle')?.addEventListener('click', () => {
+        setShaderMode((shaderState.mode + 1) % 3);
+      });
+
+      // Expose for Command Palette
+      window.__setShaderMode = setShaderMode;
+
+      // Benchmark Table Filter
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tier = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach((b) => {
+            b.className = b === btn
+              ? 'filter-btn px-3.5 py-1.5 rounded-full bg-white text-obsidian font-semibold transition-all'
+              : 'filter-btn px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white transition-all';
+          });
+          document.querySelectorAll('.bench-row').forEach((row) => {
+            row.style.display = (tier === 'all' || row.dataset.tier === tier) ? '' : 'none';
+          });
+        });
+      });
+    }
+
+    /* =========================================================================
+       9. COMMAND PALETTE (⌘K / Ctrl+K)
+       ========================================================================= */
+    function initCommandPalette() {
+      const modal = document.getElementById('cmd-palette');
+      const input = document.getElementById('cmd-input');
+      const list = document.getElementById('cmd-list');
+      const openBtn = document.getElementById('open-cmd-btn');
+
+      const commands = [
+        { label: 'Jump to Scaled Dot-Product Attention Lab', tag: 'NAV', action: () => lenis.scrollTo('#attention-lab', { offset: -70 }) },
+        { label: 'Jump to Modular Inference Systems', tag: 'NAV', action: () => lenis.scrollTo('#architecture', { offset: -70 }) },
+        { label: 'Jump to Editorial Design Manifesto', tag: 'NAV', action: () => lenis.scrollTo('#manifesto', { offset: -70 }) },
+        { label: 'Jump to Runtime Telemetry Matrix', tag: 'NAV', action: () => lenis.scrollTo('#benchmarks', { offset: -70 }) },
+        { label: 'Morph WebGL Manifold → Attractor Field', tag: 'GPU', action: () => window.__setShaderMode?.(0) },
+        { label: 'Morph WebGL Manifold → Hyperbolic Torus', tag: 'GPU', action: () => window.__setShaderMode?.(1) },
+        { label: 'Morph WebGL Manifold → Sparse Tensor Lattice', tag: 'GPU', action: () => window.__setShaderMode?.(2) },
+        { label: 'Execute Hybrid RAG Retrieval Trace', tag: 'RUN', action: () => { lenis.scrollTo('#architecture', { offset: -70 }); document.getElementById('run-rag-btn')?.click(); } },
+        { label: 'Run Speculative Decoding Token Race', tag: 'RUN', action: () => { lenis.scrollTo('#architecture', { offset: -70 }); document.getElementById('race-start-btn')?.click(); } },
+      ];
+
+      let selectedIndex = 0;
+      let filtered = [...commands];
+
+      function renderList() {
+        list.innerHTML = filtered.map((cmd, idx) => `
+          <button type="button" data-cidx="${idx}" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-left transition-colors ${
+            idx === selectedIndex ? 'bg-cyanPulse/15 text-white' : 'text-zinc-400 hover:bg-white/[0.05] hover:text-white'
+          }">
+            <span>${cmd.label}</span>
+            <span class="px-2 py-0.5 rounded bg-white/10 text-[10px] ${idx === selectedIndex ? 'text-cyanPulse' : 'text-zinc-500'}">${cmd.tag}</span>
+          </button>
+        `).join('');
+
+        list.querySelectorAll('button').forEach((b) => {
+          b.addEventListener('click', () => {
+            filtered[Number(b.dataset.cidx)]?.action();
+            close();
+          });
+        });
+      }
+
+      function open() {
+        modal.classList.add('open');
+        input.value = '';
+        filtered = [...commands];
+        selectedIndex = 0;
+        renderList();
+        setTimeout(() => input.focus(), 40);
+      }
+
+      function close() {
+        modal.classList.remove('open');
+      }
+
+      openBtn?.addEventListener('click', open);
+      modal?.addEventListener('click', (e) => {
+        if (e.target === modal) close();
+      });
+
+      input?.addEventListener('input', () => {
+        const q = input.value.toLowerCase().trim();
+        filtered = commands.filter((c) => c.label.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q));
+        selectedIndex = 0;
+        renderList();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          modal.classList.contains('open') ? close() : open();
+          return;
+        }
+        if (!modal.classList.contains('open')) return;
+
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          selectedIndex = (selectedIndex + 1) % Math.max(1, filtered.length);
+          renderList();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          selectedIndex = (selectedIndex - 1 + Math.max(1, filtered.length)) % Math.max(1, filtered.length);
+          renderList();
+        } else if (e.key === 'Enter' && filtered[selectedIndex]) {
+          e.preventDefault();
+          filtered[selectedIndex].action();
+          close();
+        }
+      });
+    }
+
+    /* =========================================================================
+       10. BOOTSTRAP EVERYTHING
+       ========================================================================= */
+    initWebGL();
+    initManifestoScrub();
+    initTactileInteractions();
+    initAttentionControls();
+    initRagSimulator();
+    initSpeculativeRace();
+    initGroundingAndShaderDeck();
+    initCommandPalette();
+    runBootSequence();
+  </script>
+</body>
+</html>
